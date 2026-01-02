@@ -1,0 +1,33 @@
+zure:
+  name: example
+  description: sample config
+
+source:
+  type: rdb
+  connection:
+    driver: postgres
+    url: jdbc:postgresql://localhost:5432/postgres
+    user: postgres
+    password: postgres
+  query: |
+    SELECT 1 AS key_id, 'source' AS name
+  mapping:
+    key:
+      id: key_id
+    attributes:
+      name: name
+
+target:
+  type: rdb
+  connection:
+    driver: postgres
+    url: jdbc:postgresql://localhost:5432/postgres
+    user: postgres
+    password: postgres
+  query: |
+    SELECT 1 AS key_id, 'target' AS name
+  mapping:
+    key:
+      id: key_id
+    attributes:
+      name: name

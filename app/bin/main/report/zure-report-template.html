@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>ZURE Diff Report</title>
+  <style>
+    :root{
+      --border:#e6e6e6;
+      --border2:#eeeeee;
+      --text:#111;
+      --muted:#666;
+      --bg:#fff;
+      --chip:#fafafa;
+      --add:#0a7b34;
+      --del:#b00020;
+      --chg:#8a6d00;
+    }
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+      margin:24px; line-height:1.45; color:var(--text); background:var(--bg);
+    }
+    h1{font-size:22px;margin:0 0 10px;}
+    h2{font-size:14px;margin:0 0 10px;color:#222;}
+    .meta{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px;}
+    .chip{
+      border:1px solid #ddd;border-radius:999px;padding:6px 10px;font-size:12px;background:var(--chip);
+      display:inline-flex; gap:8px; align-items:center;
+    }
+    .chip b{font-weight:700}
+    .card{border:1px solid var(--border);border-radius:14px;padding:16px;margin:12px 0;background:#fff;}
+    .kpi{display:flex;gap:10px;flex-wrap:wrap}
+    .kpi .box{border:1px solid var(--border2);border-radius:12px;padding:10px 12px;min-width:150px}
+    .kpi .label{font-size:12px;color:var(--muted)}
+    .kpi .value{font-size:20px;font-weight:800;margin-top:2px}
+    .add{color:var(--add)}
+    .del{color:var(--del)}
+    .chg{color:var(--chg)}
+    .muted{color:var(--muted)}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    .small{font-size:12px}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    input[type="search"], select{
+      padding:8px 10px;border:1px solid #ddd;border-radius:10px;font-size:13px;background:#fff;
+    }
+    table{border-collapse:collapse;width:100%;}
+    th,td{border-bottom:1px solid var(--border2);padding:10px 8px;vertical-align:top;font-size:13px;}
+    th{position:sticky;top:0;background:#fff;border-bottom:1px solid #ddd;text-align:left;}
+    .diffcell{max-width:520px;white-space:pre-wrap;word-break:break-word}
+    .type{font-weight:800}
+    details summary{cursor:pointer}
+    pre{
+      margin:10px 0 0; padding:10px 12px; border:1px solid var(--border2);
+      border-radius:12px; background:#fcfcfc; overflow:auto;
+    }
+    .footer{margin-top:18px;color:var(--muted);font-size:12px}
+    .divider{height:1px;background:var(--border2);margin:10px 0}
+  </style>
+</head>
+<body>
+  <h1>ZURE Diff Report</h1>
+
+  <!-- ===== Meta ===== -->
+  <div class="meta">
+    <div class="chip"><b>Generated</b><span class="mono">{{GENERATED}}</span></div>
+    <div class="chip"><b>Usecase</b><span class="mono">{{USECASE}}</span></div>
+    <div class="chip"><b>Source</b><span>{{SOURCE_PRODUCT}}</span></div>
+    <div class="chip"><b>Target</b><span>{{TARGET_PRODUCT}}</span></div>
+    <div class="chip"><b>Key</b><span class="mono">{{KEY_COLUMNS}}</span></div>
+    <div class="chip"><b>Attributes</b><span class="mono">{{ATTRIBUTE_COLUMNS}}</span></div>
+  </div>
+
+  <!-- ===== Summary ===== -->
+  <div class="card">
+    <h2>Summary</h2>
+    <div class="kpi">
+      <div class="box"><div class="label">Source Rows</div><div class="value">{{SOURCE_ROWS}}</div></div>
+      <div class="box"><div class="label">Target Rows</div><div class="value">{{TARGET_ROWS}}</div></div>
+      <div class="box"><div class="label">Diff Rows</div><div class="value">{{DIFF_ROWS}}</div></div>
+      <div class="box"><div class="label">Only in Source</div><div class="value del">{{ONLY_IN_SOURCE_COUNT}}</div></div>
+      <div class="box"><div class="label">Only in Target</div><div class="value add">{{ONLY_IN_TARGET_COUNT}}</div></div>
+      <div class="box"><div class="label">Different</div><div class="value chg">{{DIFFERENT_COUNT}}</div></div>
+      <div class="box"><div class="label">Key Duplicate</div><div class="value">{{KEY_DUPLICATE_COUNT}}</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="muted small">
+      <span class="mono">Only in Source / Only in Target / Different</span> are calculated only for keys that are unique on both sides.
+      If a key is duplicated, it will be reported as <span class="mono">Key Duplicate</span>.
+    </div>
+  </div>
+
+  </div>
+
+  <!-- ===== How to read ===== -->
+  <div class="card small">
+    <h2>How to read this report</h2>
+    <p>
+      This report compares query results between <b>Source</b> and <b>Target</b>
+      using the specified <b>Key</b> and <b>Attributes</b>.
+    </p>
+    <ul>
+      <li><b class="del">Only in Source</b>：Source にのみ存在するレコード</li>
+      <li><b class="add">Only in Target</b>：Target にのみ存在するレコード</li>
+      <li><b class="chg">Different</b>：両方に存在するが、属性値が異なるレコード</li>
+      <li><b>Key Duplicate</b>：同一キーが複数行存在（比較が一意に決められないため、該当キーは Different 判定しません）</li>
+    </ul>
+    <p class="muted">
+      Source / Target は usecase yml で定義された比較元・比較先を指します。<br/>
+      Key Duplicate が出る場合は、SQL側でキーが一意になるように調整してください（例：DISTINCT / GROUP BY / ROW_NUMBER()）。
+    </p>
+  </div>
+
+  <!-- ===== Executed Queries ===== -->
+  <div class="card">
+    <h2>Executed Queries</h2>
+
+    <details open>
+      <summary class="small"><span class="type">Source</span> ({{SOURCE_PRODUCT}})</summary>
+      <pre class="mono diffcell">{{SOURCE_SQL}}</pre>
+    </details>
+
+    <details open style="margin-top:10px;">
+      <summary class="small"><span class="type">Target</span> ({{TARGET_PRODUCT}})</summary>
+      <pre class="mono diffcell">{{TARGET_SQL}}</pre>
+    </details>
+  </div>
+
+  <!-- ===== Key Duplicates ===== -->
+<div class="card">
+  <h2>Key Duplicates</h2>
+  <div class="muted small">
+    Keys reported here are duplicated in Source and/or Target. These keys are excluded from <span class="mono">Only in *</span> and <span class="mono">Different</span> judgments.
+  </div>
+  <div style="margin-top:10px;">
+    {{KEY_DUPLICATE_TABLE}}
+  </div>
+</div>
+
+<!-- ===== Diffs ===== -->
+  <div class="card">
+    <h2>Diffs</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:160px;">Key</th>
+          <th style="width:96px;">Type</th>
+          <th style="width:180px;">Attribute</th>
+          <th>Source</th>
+          <th>Target</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{DIFF_TABLE_ROWS}}</tbody>
+    </table>
+  </div>
+
+  <!-- ===== About ZURE ===== -->
+  <div class="card small muted">
+    <h2>About ZURE</h2>
+    <ul>
+      <li>ZURE is a data diff tool for comparing query results across systems.</li>
+      <li>Only DB product names and executed SQL are included in this report.</li>
+      <li>
+        Project:
+        <a href="{{PROJECT_URL}}" target="_blank" rel="noopener noreferrer">
+          {{PROJECT_URL}}
+        </a>
+      </li>
+      <li>Provided by: 株式会社1988</li>
+      <li>License: MIT License</li>
+      <li>
+        Contact:
+        <a href="{{CONTACT_URL}}" target="_blank" rel="noopener noreferrer">
+          {{CONTACT_URL}}
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    Generated by ZURE. This is a standalone static HTML report.
+  </div>
+</body>
+</html>

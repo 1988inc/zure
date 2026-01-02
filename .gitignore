@@ -1,0 +1,23 @@
+# --- Gradle ---
+.gradle/
+build/
+**/build/
+
+# --- IDE ---
+.vscode/
+.idea/
+*.iml
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- ZURE runtime output ---
+result/
+
+# --- Local config (if any) ---
+config/local/
+config/*.local.yml
+
+# --- Logs ---
+*.log

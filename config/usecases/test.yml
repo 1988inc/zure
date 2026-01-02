@@ -1,0 +1,45 @@
+zure:
+  name: test
+  description: first config
+
+source:
+  type: rdb
+  connection:
+    driver: postgres
+    url: jdbc:postgresql://localhost:5432/postgres
+    user: postgres
+    password: admin
+  query: |
+    SELECT 1 AS key_id, 'a' AS name, 'aa1' AS tel
+    UNION ALL
+    SELECT 2 AS key_id, 'b' AS name, 'bb' AS tel
+    UNION ALL
+    SELECT 3 AS key_id, 'b' AS name, 'bb' AS tel
+    UNION ALL
+    SELECT 3 AS key_id, 'b' AS name, 'bb' AS tel
+  mapping:
+    key:
+      id: key_id
+    attributes:
+      name: name
+      tel: tel
+
+target:
+  type: rdb
+  connection:
+    driver: postgres
+    url: jdbc:postgresql://localhost:5432/postgres
+    user: postgres
+    password: admin
+  query: |
+    SELECT 1 AS key_id, 'target' AS name, 'aa' AS tel
+  mapping:
+    key:
+      id: key_id
+    attributes:
+      name: name
+      tel: tel
+
+compare:
+  on_duplicate_key: report
+

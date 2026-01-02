@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+DIR="$(cd "$(dirname "$0")/.." && pwd)"
+java -cp "$DIR/lib/zure.jar:$DIR/drivers/*" com.zure.Main "$@"
